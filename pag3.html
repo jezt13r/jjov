@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Security — Mission Verification</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Orbitron:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#030508;
+  --panel:rgba(11,17,24,0.72);
+  --glow:#3A7ACC;
+  --glow2:#5A9AEC;
+  --glow3:#8AC0FF;
+  --ice:#B8D0DC;
+  --star:#E8F4FF;
+  --chrome:#4A6070;
+  --chrome2:#7A98A8;
+  --amber:#E8A020;
+  --seam:rgba(58,122,204,0.18);
+  --seam2:rgba(58,122,204,0.08);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes stars-drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes page-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panel-glow{0%,100%{box-shadow:0 0 30px rgba(58,122,204,.08),inset 0 0 40px rgba(58,122,204,.03)}50%{box-shadow:0 0 50px rgba(58,122,204,.15),inset 0 0 60px rgba(58,122,204,.06)}}
+@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes horizon{0%,100%{opacity:.4}50%{opacity:.8}}
+@keyframes planet-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes planet-float2{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes garg-pulse{0%,100%{filter:drop-shadow(0 0 16px rgba(255,160,40,.3))}50%{filter:drop-shadow(0 0 28px rgba(255,180,60,.5))}}
+@keyframes acc-spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes acc-counter{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes ring-spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes ring-counter{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes label-blink{0%,100%{opacity:.45}60%{opacity:.7}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes success-glow{0%{box-shadow:0 0 0 rgba(58,122,204,0)}100%{box-shadow:0 0 40px rgba(58,122,204,.4)}}
+
+/* ── BASE ── */
+html,body{
+  height:100%;background:var(--void);
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--ice);overflow:hidden;
+}
+
+/* ── STARFIELD ── */
+.starfield{
+  position:fixed;top:0;left:0;right:0;height:200%;
+  pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 22% 45%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 38% 7%,rgba(255,255,255,.8) 0%,transparent 100%),
+    radial-gradient(1px 1px at 54% 58%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1px 1px at 68% 23%,rgba(255,255,255,.55) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 83% 42%,rgba(255,255,255,.65) 0%,transparent 100%),
+    radial-gradient(1px 1px at 91% 70%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 15% 78%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 31% 88%,rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 62% 80%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 77% 93%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 47% 33%,rgba(200,220,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 5% 52%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 96% 16%,rgba(255,255,255,.45) 0%,transparent 100%),
+    radial-gradient(1px 1px at 43% 65%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 73% 38%,rgba(255,255,255,.4) 0%,transparent 100%);
+  animation:stars-drift 120s linear infinite;
+}
+
+/* ── SCAN LINE ── */
+.scan-line{
+  position:fixed;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(58,122,204,.25),transparent);
+  animation:scan 14s linear infinite;pointer-events:none;z-index:50;
+}
+
+/* ── GARGANTUA ── */
+.gargantua{
+  position:fixed;left:-100px;top:50%;transform:translateY(-50%);
+  width:320px;height:320px;
+  pointer-events:none;z-index:1;
+  animation:garg-pulse 8s ease-in-out infinite;
+}
+.gargantua svg{position:absolute;top:50%;left:50%}
+.g-acc-outer{animation:acc-spin 70s linear infinite}
+.g-acc-mid{animation:acc-counter 35s linear infinite}
+.g-acc-inner{animation:acc-spin 18s linear infinite}
+
+/* ── PLANETS ── */
+.miller{
+  position:fixed;right:20px;top:14%;
+  pointer-events:none;z-index:1;
+  animation:planet-float 9s ease-in-out infinite;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.mann{
+  position:fixed;right:14px;top:44%;
+  pointer-events:none;z-index:1;
+  animation:planet-float2 12s ease-in-out infinite;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.edmund{
+  position:fixed;right:18px;top:72%;
+  pointer-events:none;z-index:1;
+  animation:planet-float 15s ease-in-out infinite;
+  animation-delay:-3s;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.p-lbl{
+  font-family:'Share Tech Mono',monospace;font-size:.36rem;
+  color:var(--chrome2);letter-spacing:.2em;text-transform:uppercase;
+  opacity:.5;animation:label-blink 4s ease-in-out infinite;
+}
+
+/* ── ENDURANCE CREST (background decoration) ── */
+.endurance-bg{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:500px;height:500px;
+  pointer-events:none;z-index:0;opacity:.04;
+}
+.endurance-bg svg{position:absolute;top:50%;left:50%}
+.e-outer{animation:ring-spin 90s linear infinite}
+.e-inner{animation:ring-counter 50s linear infinite}
+
+/* ── LAYOUT ── */
+.page{
+  position:relative;z-index:10;
+  height:100vh;display:flex;
+  flex-direction:column;
+  justify-content:center;align-items:center;
+  padding:1rem;
+  animation:page-in 1.8s ease both;
+}
+
+/* ── MISSION LABEL ── */
+.mission-label{
+  font-family:'Share Tech Mono',monospace;font-size:.52rem;
+  color:var(--chrome);letter-spacing:.5em;text-transform:uppercase;
+  margin-bottom:.8rem;opacity:.65;
+}
+
+/* ── PANEL ── */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--seam);
+  width:100%;max-width:360px;
+  position:relative;overflow:hidden;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  animation:panel-glow 8s ease-in-out infinite;
+}
+
+/* horizon glow top */
+.panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glow) 30%,var(--glow2) 50%,var(--glow) 70%,transparent);
+  animation:horizon 5s ease-in-out infinite;
+}
+.panel::after{
+  content:'';position:absolute;bottom:0;right:0;
+  width:16px;height:16px;
+  border-bottom:1px solid var(--glow);border-right:1px solid var(--glow);
+  opacity:.3;
+}
+
+/* corner bracket top-left */
+.panel-corner{
+  position:absolute;top:0;left:0;
+  width:16px;height:16px;
+  border-top:1px solid var(--glow);border-left:1px solid var(--glow);
+  opacity:.3;
+}
+
+/* ── PANEL HEADER ── */
+.panel-head{
+  padding:1.2rem 1.5rem .9rem;
+  border-bottom:1px solid var(--seam2);
+  background:rgba(58,122,204,.03);
+  text-align:center;
+}
+.panel-title{
+  font-family:'Orbitron',sans-serif;font-size:.62rem;font-weight:700;
+  color:var(--glow3);letter-spacing:.4em;text-transform:uppercase;
+  text-shadow:0 0 12px rgba(90,154,236,.6);
+  margin-bottom:.35rem;
+}
+.panel-sub{
+  font-family:'Share Tech Mono',monospace;font-size:.48rem;
+  color:var(--chrome2);letter-spacing:.25em;opacity:.7;
+}
+
+/* ── PANEL BODY ── */
+.panel-body{
+  padding:1.4rem 1.5rem 1.6rem;
+  display:flex;flex-direction:column;gap:1rem;
+}
+
+/* question display */
+.question-row{
+  background:rgba(58,122,204,.04);
+  border:1px solid var(--seam2);
+  border-left:3px solid var(--glow);
+  padding:.7rem .9rem;
+}
+.q-label{
+  font-family:'Share Tech Mono',monospace;font-size:.42rem;
+  color:var(--chrome);letter-spacing:.3em;text-transform:uppercase;
+  margin-bottom:.3rem;
+}
+.q-text{
+  font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:600;
+  color:var(--star);letter-spacing:.04em;
+}
+
+/* input */
+.field-wrap{display:flex;flex-direction:column;gap:.4rem}
+.field-label{
+  font-family:'Share Tech Mono',monospace;font-size:.42rem;
+  color:var(--chrome);letter-spacing:.3em;text-transform:uppercase;
+}
+input[type=text]{
+  width:100%;padding:.65rem .9rem;
+  background:rgba(3,5,8,.6);
+  border:1px solid var(--seam);
+  color:var(--star);
+  font-family:'Share Tech Mono',monospace;font-size:.8rem;
+  letter-spacing:.08em;
+  outline:none;
+  transition:border-color .3s,box-shadow .3s;
+  -webkit-appearance:none;
+}
+input[type=text]:focus{
+  border-color:var(--glow2);
+  box-shadow:0 0 0 2px rgba(58,122,204,.15),inset 0 0 20px rgba(58,122,204,.04);
+}
+input[type=text]::placeholder{color:var(--chrome);opacity:.5}
+
+/* submit button */
+button[type=submit]{
+  width:100%;padding:.75rem;
+  background:transparent;
+  border:1px solid var(--glow);
+  color:var(--glow3);
+  font-family:'Orbitron',sans-serif;font-size:.58rem;font-weight:700;
+  letter-spacing:.35em;text-transform:uppercase;
+  cursor:pointer;
+  transition:background .3s,box-shadow .3s,color .3s;
+  position:relative;overflow:hidden;
+}
+button[type=submit]::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(58,122,204,.08),transparent);
+  transform:translateX(-100%);
+  transition:transform .4s;
+}
+button[type=submit]:hover{
+  background:rgba(58,122,204,.1);
+  box-shadow:0 0 20px rgba(58,122,204,.2);
+  color:var(--star);
+}
+button[type=submit]:hover::before{transform:translateX(100%)}
+
+/* status dot */
+.status-strip{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.5rem 1.5rem;
+  border-top:1px solid var(--seam2);
+  background:rgba(58,122,204,.02);
+}
+.sdot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--glow3);
+  box-shadow:0 0 5px var(--glow2);
+  animation:blink 2.5s ease-in-out infinite;
+  flex-shrink:0;
+}
+.s-txt{
+  font-family:'Share Tech Mono',monospace;font-size:.42rem;
+  color:var(--chrome);letter-spacing:.2em;text-transform:uppercase;
+}
+
+/* error shake */
+.panel.error{animation:shake .4s ease,panel-glow 8s ease-in-out infinite}
+.err-msg{
+  font-family:'Share Tech Mono',monospace;font-size:.5rem;
+  color:#FF6666;letter-spacing:.2em;text-align:center;
+  opacity:0;transition:opacity .3s;
+  text-transform:uppercase;
+}
+.err-msg.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div class="starfield"></div>
+<div class="scan-line"></div>
+
+<!-- GARGANTUA -->
+<div class="gargantua">
+  <svg class="g-acc-outer" width="320" height="320" viewBox="0 0 320 320">
+    <defs>
+      <radialGradient id="g-halo" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stop-color="transparent"/>
+        <stop offset="68%" stop-color="#FF8800" stop-opacity=".05"/>
+        <stop offset="76%" stop-color="#FFAA33" stop-opacity=".12"/>
+        <stop offset="83%" stop-color="#FF6600" stop-opacity=".07"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+    </defs>
+    <circle cx="160" cy="160" r="160" fill="url(#g-halo)"/>
+    <ellipse cx="160" cy="160" rx="148" ry="34" fill="none" stroke="#FF8800" stroke-width="14" opacity=".06" stroke-dasharray="500 40"/>
+  </svg>
+  <svg class="g-acc-mid" width="240" height="240" viewBox="0 0 240 240">
+    <defs>
+      <radialGradient id="g-disk" cx="50%" cy="50%" r="50%">
+        <stop offset="55%" stop-color="#000"/>
+        <stop offset="62%" stop-color="#CC5500" stop-opacity=".4"/>
+        <stop offset="67%" stop-color="#FFCC44" stop-opacity=".85"/>
+        <stop offset="70%" stop-color="#FFE066" stop-opacity=".9"/>
+        <stop offset="74%" stop-color="#FF8800" stop-opacity=".4"/>
+        <stop offset="82%" stop-color="transparent"/>
+      </radialGradient>
+      <linearGradient id="g-top" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="25%" stop-color="#FF9900" stop-opacity=".25"/>
+        <stop offset="50%" stop-color="#FFE066" stop-opacity=".8"/>
+        <stop offset="75%" stop-color="#FF9900" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+      <linearGradient id="g-bot" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="35%" stop-color="#CC5500" stop-opacity=".12"/>
+        <stop offset="50%" stop-color="#FF8800" stop-opacity=".3"/>
+        <stop offset="65%" stop-color="#CC5500" stop-opacity=".12"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+    </defs>
+    <circle cx="120" cy="120" r="120" fill="url(#g-disk)"/>
+    <ellipse cx="120" cy="120" rx="88" ry="18" fill="none" stroke="url(#g-top)" stroke-width="5" opacity="1"/>
+    <ellipse cx="120" cy="120" rx="88" ry="18" fill="none" stroke="url(#g-bot)" stroke-width="7" opacity=".7" transform="rotate(180 120 120)"/>
+  </svg>
+  <svg class="g-acc-inner" width="160" height="160" viewBox="0 0 160 160">
+    <defs>
+      <radialGradient id="g-eh" cx="50%" cy="50%" r="50%">
+        <stop offset="60%" stop-color="#000" stop-opacity="1"/>
+        <stop offset="72%" stop-color="#110800" stop-opacity=".9"/>
+        <stop offset="85%" stop-color="transparent"/>
+      </radialGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#g-eh)"/>
+    <circle cx="80" cy="80" r="50" fill="none" stroke="#FF6600" stroke-width="1" opacity=".15"/>
+    <circle cx="80" cy="80" r="44" fill="#000"/>
+  </svg>
+  <div style="position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:.34rem;color:#FF8800;letter-spacing:.28em;opacity:.45;white-space:nowrap;text-transform:uppercase;">◈ GARGANTUA</div>
+</div>
+
+<!-- MILLER'S PLANET -->
+<div class="miller">
+  <svg width="80" height="80" viewBox="0 0 80 80" style="overflow:visible">
+    <defs>
+      <radialGradient id="m-g" cx="42%" cy="38%" r="55%">
+        <stop offset="0%" stop-color="#4AACFF"/>
+        <stop offset="30%" stop-color="#1A6ACC"/>
+        <stop offset="70%" stop-color="#0A3A88"/>
+        <stop offset="100%" stop-color="#041A44"/>
+      </radialGradient>
+      <radialGradient id="m-a" cx="50%" cy="50%" r="50%">
+        <stop offset="80%" stop-color="transparent"/>
+        <stop offset="92%" stop-color="#3A88CC" stop-opacity=".22"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+    </defs>
+    <circle cx="40" cy="40" r="39" fill="url(#m-a)"/>
+    <circle cx="40" cy="40" r="33" fill="url(#m-g)"/>
+    <ellipse cx="40" cy="28" rx="24" ry="4" fill="none" stroke="#88CCFF" stroke-width="1.2" opacity=".3"/>
+    <ellipse cx="40" cy="36" rx="26" ry="3.5" fill="none" stroke="#66AAEE" stroke-width=".9" opacity=".22"/>
+    <ellipse cx="40" cy="44" rx="25" ry="3" fill="none" stroke="#4A8ACC" stroke-width=".8" opacity=".18"/>
+    <path d="M14,30 Q27,24 40,27 Q53,24 66,30" fill="none" stroke="#CCEEFF" stroke-width="1.8" opacity=".25"/>
+    <ellipse cx="30" cy="30" rx="8" ry="5" fill="#CCEEFF" opacity=".12"/>
+    <circle cx="40" cy="40" r="33" fill="none" stroke="#041A44" stroke-width="5" opacity=".4"/>
+    <path d="M40,7 Q73,40 40,73" fill="rgba(4,26,68,.5)" stroke="none"/>
+  </svg>
+  <div class="p-lbl">Miller · 1.25g</div>
+</div>
+
+<!-- MANN'S PLANET -->
+<div class="mann">
+  <svg width="66" height="66" viewBox="0 0 66 66" style="overflow:visible">
+    <defs>
+      <radialGradient id="mn-g" cx="40%" cy="35%" r="55%">
+        <stop offset="0%" stop-color="#E8F4FF"/>
+        <stop offset="25%" stop-color="#B8D8F0"/>
+        <stop offset="60%" stop-color="#7AB0D8"/>
+        <stop offset="100%" stop-color="#3A6888"/>
+      </radialGradient>
+      <radialGradient id="mn-a" cx="50%" cy="50%" r="50%">
+        <stop offset="78%" stop-color="transparent"/>
+        <stop offset="92%" stop-color="#A0CCEE" stop-opacity=".18"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+      <linearGradient id="mn-b" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="20%" stop-color="#DDEEFF" stop-opacity=".2"/>
+        <stop offset="50%" stop-color="#FFFFFF" stop-opacity=".15"/>
+        <stop offset="80%" stop-color="#DDEEFF" stop-opacity=".12"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+    </defs>
+    <circle cx="33" cy="33" r="32" fill="url(#mn-a)"/>
+    <circle cx="33" cy="33" r="27" fill="url(#mn-g)"/>
+    <ellipse cx="33" cy="22" rx="20" ry="4" fill="url(#mn-b)" opacity=".9"/>
+    <ellipse cx="33" cy="30" rx="22" ry="3.5" fill="url(#mn-b)" opacity=".7"/>
+    <ellipse cx="33" cy="38" rx="21" ry="3" fill="url(#mn-b)" opacity=".55"/>
+    <ellipse cx="33" cy="46" rx="18" ry="2.5" fill="url(#mn-b)" opacity=".4"/>
+    <ellipse cx="33" cy="9" rx="10" ry="6" fill="#F0F8FF" opacity=".3"/>
+    <ellipse cx="24" cy="24" rx="6" ry="4" fill="#FFFFFF" opacity=".15"/>
+    <circle cx="33" cy="33" r="27" fill="none" stroke="#3A6888" stroke-width="4" opacity=".4"/>
+    <path d="M33,6 Q60,33 33,60" fill="rgba(58,104,136,.48)" stroke="none"/>
+  </svg>
+  <div class="p-lbl">Mann · 0.8g</div>
+</div>
+
+<!-- EDMUND'S PLANET -->
+<div class="edmund">
+  <svg width="54" height="54" viewBox="0 0 54 54" style="overflow:visible">
+    <defs>
+      <radialGradient id="ed-g" cx="42%" cy="38%" r="55%">
+        <stop offset="0%" stop-color="#AABBAA"/>
+        <stop offset="20%" stop-color="#7A9A70"/>
+        <stop offset="50%" stop-color="#556844"/>
+        <stop offset="75%" stop-color="#3A4A30"/>
+        <stop offset="100%" stop-color="#1A2218"/>
+      </radialGradient>
+      <radialGradient id="ed-a" cx="50%" cy="50%" r="50%">
+        <stop offset="80%" stop-color="transparent"/>
+        <stop offset="92%" stop-color="#88AAAA" stop-opacity=".18"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+      <linearGradient id="ed-b" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="35%" stop-color="#889977" stop-opacity=".25"/>
+        <stop offset="55%" stop-color="#AABB99" stop-opacity=".18"/>
+        <stop offset="80%" stop-color="#778866" stop-opacity=".18"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+    </defs>
+    <circle cx="27" cy="27" r="26" fill="url(#ed-a)"/>
+    <circle cx="27" cy="27" r="22" fill="url(#ed-g)"/>
+    <ellipse cx="27" cy="18" rx="16" ry="3.5" fill="url(#ed-b)" opacity=".9"/>
+    <ellipse cx="27" cy="25" rx="18" ry="3" fill="url(#ed-b)" opacity=".7"/>
+    <ellipse cx="27" cy="32" rx="17" ry="2.5" fill="url(#ed-b)" opacity=".55"/>
+    <circle cx="18" cy="23" r="3.5" fill="#3A4A30" opacity=".25"/>
+    <circle cx="32" cy="29" r="2.5" fill="#445533" opacity=".22"/>
+    <circle cx="22" cy="32" r="4" fill="#3A4A30" opacity=".18"/>
+    <circle cx="27" cy="27" r="22" fill="none" stroke="#88BBAA" stroke-width="1.2" opacity=".18"/>
+    <circle cx="27" cy="27" r="22" fill="none" stroke="#1A2218" stroke-width="4" opacity=".45"/>
+    <path d="M27,5 Q49,27 27,49" fill="rgba(26,34,24,.52)" stroke="none"/>
+  </svg>
+  <div class="p-lbl">Edmund · ?g</div>
+</div>
+
+<!-- ENDURANCE BG WATERMARK -->
+<div class="endurance-bg">
+  <svg class="e-outer" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)" width="500" height="500" viewBox="0 0 500 500">
+    <circle cx="250" cy="250" r="248" fill="none" stroke="#3A7ACC" stroke-width=".8" stroke-dasharray="4 8"/>
+    <circle cx="250" cy="250" r="232" fill="none" stroke="#3A7ACC" stroke-width=".4"/>
+    <path d="M250,2 L250,16 M250,484 L250,498 M2,250 L16,250 M484,250 L498,250" stroke="#3A7ACC" stroke-width="1"/>
+  </svg>
+  <svg class="e-inner" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)" width="340" height="340" viewBox="0 0 340 340">
+    <circle cx="170" cy="170" r="168" fill="none" stroke="#3A7ACC" stroke-width=".6"/>
+    <polygon points="170,12 320,256 20,256" fill="none" stroke="#3A7ACC" stroke-width=".5"/>
+    <polygon points="170,328 320,84 20,84" fill="none" stroke="#3A7ACC" stroke-width=".5"/>
+  </svg>
+</div>
+
+<!-- MAIN FORM -->
+<div class="page">
+  <div class="mission-label">◈ Mission Verification Protocol ◈</div>
+
+  <div class="panel" id="mainPanel">
+    <div class="panel-corner"></div>
+
+    <div class="panel-head">
+      <div class="panel-title">Security Query</div>
+      <div class="panel-sub">ENDURANCE · Crew Access Control</div>
+    </div>
+
+    <div class="panel-body">
+      <div class="question-row">
+        <div class="q-label">◈ Query Ref · SEC-001</div>
+        <div class="q-text">Who is my ultimate crush?</div>
+      </div>
+
+      <div class="field-wrap">
+        <div class="field-label">◈ Response Input</div>
+        <input type="text" id="answer" placeholder="ENTER RESPONSE..." autocomplete="off" spellcheck="false"/>
+      </div>
+
+      <div class="err-msg" id="errMsg">⚠ Authorization Failed — Try Again</div>
+
+      <button type="submit" id="submitBtn">Confirm Identity</button>
+    </div>
+
+    <div class="status-strip">
+      <div class="sdot"></div>
+      <span class="s-txt">Awaiting crew verification · MKP-7 Lazarus</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('submitBtn').addEventListener('click', function() {
+    const answer = document.getElementById('answer').value.trim().toLowerCase();
+    const panel  = document.getElementById('mainPanel');
+    const err    = document.getElementById('errMsg');
+
+    if (answer === 'crisean' || answer === 'sean') {
+      panel.style.borderColor = 'rgba(58,122,204,.6)';
+      panel.style.boxShadow   = '0 0 40px rgba(58,122,204,.35)';
+      window.location.href    = 'this.html';
+    } else {
+      panel.classList.remove('error');
+      void panel.offsetWidth; // reflow to re-trigger animation
+      panel.classList.add('error');
+      err.classList.add('show');
+      setTimeout(() => { panel.classList.remove('error'); }, 450);
+    }
+  });
+
+  document.getElementById('answer').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('submitBtn').click();
+  });
+</script>
+</body>
+</html>
